@@ -105,3 +105,11 @@ pyproject.toml
 requirements.txt
 uv.lock
 ```
+
+
+# TO run application
+
+# Since this environment was successfully synced with Python 3.14, try in Command Prompt:
+  # uv run --python 3.14 streamlit run ui\streamlit_app.py
+# Start the API with the same Python version in your other terminal:
+  # uv run --python 3.14 uvicorn app.main:app --reload
