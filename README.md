@@ -38,6 +38,18 @@ In Command Prompt, the equivalent is:
 set "ACME_API_URL=http://127.0.0.1:8000"
 ```
 
+## Deploy on Render
+
+Push the repository to GitHub, then create two Render services from the same repository and branch, in the same region:
+
+1. Create a **Private Service** for the API. Use `pip install -r requirements.txt` as the build command and `uvicorn app.main:app --host 0.0.0.0 --port 10000` as the start command.
+2. Attach a persistent disk to the API service with mount path `/var/data`, then set `ACME_DATABASE_URL` to `sqlite:////var/data/acme.db`. The API uses this setting instead of the local project-root database path.
+3. Create a **Web Service** for the UI. Use `pip install -r requirements.txt` as the build command and `streamlit run ui/streamlit_app.py --server.address 0.0.0.0 --server.port $PORT --server.headless true` as the start command.
+4. In the UI service's environment settings, set `ACME_API_URL` to the API service's internal address from Render's **Connect** page, including the `http://` scheme and port (for example, `http://acme-api:10000`). Keep both services in the same region.
+5. Open the UI service's public `onrender.com` URL.
+
+Render's default filesystem is ephemeral; its persistent disks are available on paid services. Keep the API at one instance because this SQLite database file is local to that service. The API is private so only services on the same Render private network can call it. This is important because the API currently has no authentication. See Render's [persistent disk](https://render.com/docs/disks), [private service](https://render.com/docs/private-services), and [private network](https://render.com/docs/private-network) documentation.
+
 ## Test and lint
 
 ```powershell

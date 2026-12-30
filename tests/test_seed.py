@@ -4,8 +4,16 @@ from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import sessionmaker
 
 from app.db import Base
+from app.db import get_database_url
 from app.models import Customer, Order, Ticket
 from app.seed import load_seed
+
+
+def test_database_url_uses_configured_environment(monkeypatch):
+    database_url = "sqlite:////var/data/acme.db"
+    monkeypatch.setenv("ACME_DATABASE_URL", database_url)
+
+    assert get_database_url() == database_url
 
 
 def test_load_seed_once():

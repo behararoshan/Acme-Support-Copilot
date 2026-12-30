@@ -1,6 +1,7 @@
 """Database configuration for Acme Support Copilot."""
 
 from collections.abc import Iterator
+import os
 from pathlib import Path
 from typing import Annotated
 
@@ -10,7 +11,17 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DATABASE_URL = f"sqlite:///{PROJECT_ROOT / 'acme.db'}"
+
+
+def get_database_url() -> str:
+    """Return the configured SQLite URL or the local project database URL."""
+    return os.getenv(
+        "ACME_DATABASE_URL",
+        f"sqlite:///{PROJECT_ROOT / 'acme.db'}",
+    )
+
+
+DATABASE_URL = get_database_url()
 
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(
