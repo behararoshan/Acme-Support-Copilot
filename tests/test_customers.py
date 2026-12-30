@@ -29,9 +29,7 @@ def test_list_customers_rejects_invalid_paging(client, params, invalid_value):
     response = client.get("/customers", params=params)
 
     assert response.status_code == 422
-    assert any(
-        error["loc"][-1] == invalid_value for error in response.json()["detail"]
-    )
+    assert any(error["loc"][-1] == invalid_value for error in response.json()["detail"])
 
 
 def test_list_customers_filters_by_city(client, seed):
